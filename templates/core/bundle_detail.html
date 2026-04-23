@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ bundle.title }} — Wanderly{% endblock %}
+
+{% block extra_css %}
+<style>
+.bundle-detail-hero {
+ background: {{ bundle.gradient }};
+ padding: 3rem 0;
+ color: #fff;
+ position: relative;
+ overflow: hidden;
+}
+.bundle-detail-hero::before {
+ content: '';
+ position: absolute;
+ top: -60px; right: -60px;
+ width: 300px; height: 300px;
+ border-radius: 50%;
+ background: rgba(255,255,255,.06);
+}
+.bundle-detail-hero::after {
+ content: '';
+ position: absolute;
+ bottom: -80px; left: 40px;
+ width: 250px; height: 250px;
+ border-radius: 50%;
+ background: rgba(255,255,255,.04);
+}
+.bd-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: .75rem; }
+.bd-meta-item { font-size: .82rem; opacity: .8; }
+.bd-meta-item strong { opacity: 1; }
+
+/* Service cards */
+.bd-service-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+ gap: 1.5rem;
+ margin-top: 2rem;
+}
+.bd-service-card {
+ background: var(--surface);
+ border: 1px solid var(--border);
+ border-radius: var(--radius-xl);
+ overflow: hidden;
+ box-shadow: var(--shadow);
+ display: flex;
+ flex-direction: column;
+ transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+.bd-service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.bd-service-img {
+ width: 100%; aspect-ratio: 16/9; object-fit: cover;
+ display: block;
+}
+.bd-service-img-placeholder {
+ width: 100%; aspect-ratio: 16/9;
+ display: flex; align-items: center; justify-content: center;
+}
+.bd-service-body { padding: 1.1rem 1.25rem 1.4rem; flex: 1; }
+.bd-service-type {
+ display: inline-flex; align-items: center; gap: .4rem;
+ font-family: var(--font-mono); font-size: .58rem;
+ letter-spacing: .1em; text-transform: uppercase;
+ padding: .2rem .65rem; border-radius: 100px;
+ background: var(--primary-light); color: var(--primary);
+ margin-bottom: .6rem;
+}
+.bd-service-type img { width: 14px; height: 14px; object-fit: contain; }
+.bd-service-name { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; margin-bottom: .2rem; }
+.bd-service-sub { font-size: .82rem; color: var(--muted); margin-bottom: .75rem; }
+.bd-service-desc { font-size: .85rem; color: var(--ink2); line-height: 1.65; }
+
+/* Summary sidebar */
+.bd-summary {
+ background: var(--surface);
+ border: 1px solid var(--border);
+ border-radius: var(--radius-xl);
+ padding: 1.75rem;
+ box-shadow: var(--shadow);
+ position: sticky;
+ top: calc(var(--nav-h) + 1.5rem);
+}
+.bd-summary-row {
+ display: flex; justify-content: space-between;
+ font-size: .875rem; padding: .4rem 0;
+ border-bottom: 1px solid var(--border);
+}
+.bd-summary-row:last-of-type { border-bottom: none; }
+.bd-total {
+ display: flex; justify-content: space-between;
+ font-size: 1.1rem; font-weight: 700;
+ padding-top: .75rem; margin-top: .5rem;
+ border-top: 2px solid var(--border);
+}
+.bd-total span:last-child { color: var(--primary); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero banner -->
+<div class="bundle-detail-hero">
+ <div class="container" style="position:relative;z-index:1;">
+ <div class="breadcrumb" style="color:rgba(255,255,255,.55);margin-bottom:1rem;">
+ <a href="{% url 'core:home' %}#bundles" style="color:rgba(255,255,255,.55);">Bundles</a>
+ <span class="breadcrumb-sep" style="color:rgba(255,255,255,.3);">›</span>
+ <span style="color:#fff;">{{ bundle.title }}</span>
+ </div>
+ <div class="eyebrow" style="color:rgba(255,255,255,.5);margin-bottom:.5rem;">{{ bundle.label }}</div>
+ <h1 style="font-family:var(--font-display);font-size:clamp(2rem,5vw,3.5rem);font-weight:300;color:#fff;margin-bottom:.4rem;">{{ bundle.title }}</h1>
+ <p style="color:rgba(255,255,255,.75);font-size:1rem;">{{ bundle.subtitle }}</p>
+ <div class="bd-meta">
+ <div class="bd-meta-item">Duration: <strong>{{ bundle.duration }}</strong></div>
+ <div class="bd-meta-item">Includes: <strong>{{ bundle.includes }}</strong></div>
+ <div class="bd-meta-item">Savings: <strong>{{ bundle.savings }}</strong></div>
+ <div class="bd-meta-item">Class: <strong>{{ bundle.flight_class }}</strong></div>
+ </div>
+ </div>
+</div>
+
+<div class="container" style="padding-top:3rem;padding-bottom:5rem;">
+ <div style="display:grid;grid-template-columns:1fr 320px;gap:3rem;align-items:start;">
+
+ <!-- Left: services -->
+ <div>
+ <div class="eyebrow accent" style="margin-bottom:.4rem;">What's Included</div>
+ <h2 style="font-family:var(--font-display);font-size:1.75rem;font-weight:400;margin-bottom:.25rem;">Your complete experience</h2>
+ <p class="text-muted" style="margin-bottom:.5rem;">Every detail is taken care of — just show up and enjoy.</p>
+
+ <div class="bd-service-grid">
+
+ <!-- Flight -->
+ <div class="bd-service-card reveal">
+ <div class="bd-service-img-placeholder" style="background:linear-gradient(135deg,#1a1a14,#3b2f1e);">
+ <img src="{% static 'img/icons/icon-flight.png' %}" alt="Flight" style="width:72px;height:72px;object-fit:contain;opacity:.85;">
+ </div>
+ <div class="bd-service-body">
+ <span class="bd-service-type"><img src="{% static 'img/icons/icon-flight.png' %}" alt="">Flight</span>
+ <div class="bd-service-name">{{ bundle.flight_label }}</div>
+ <div class="bd-service-sub">{{ bundle.flight_class }} · {{ bundle.duration }}</div>
+ <div class="bd-service-desc">{{ bundle.flight_desc }}</div>
+ </div>
+ </div>
+
+ <!-- Hotel -->
+ {% if hotel %}
+ <div class="bd-service-card reveal">
+ {% if hotel.partner.profile_photo %}
+ <img src="{{ hotel.partner.profile_photo.url }}" alt="{{ hotel.partner.user.get_full_name|default:hotel.partner.user.username }}" class="bd-service-img">
+ {% else %}
+ <div class="bd-service-img-placeholder" style="background:linear-gradient(135deg,var(--primary),#7c3aed);">
+ <img src="{% static 'img/icons/icon-hotel.png' %}" alt="Hotel" style="width:72px;height:72px;object-fit:contain;opacity:.85;">
+ </div>
+ {% endif %}
+ <div class="bd-service-body">
+ <span class="bd-service-type"><img src="{% static 'img/icons/icon-hotel.png' %}" alt="">Hotel</span>
+ <div class="bd-service-name">{{ hotel.partner.user.get_full_name|default:hotel.partner.user.username }}</div>
+ <div class="bd-service-sub">{% if hotel.city %}{{ hotel.city.name }} · {% endif %}{{ bundle.nights }} nights · {{ bundle.room_type }}</div>
+ <div class="bd-service-desc">{{ hotel.partner.description|truncatechars:120 }}</div>
+ </div>
+ </div>
+ {% endif %}
+
+ <!-- Restaurant -->
+ {% if restaurant %}
+ <div class="bd-service-card reveal">
+ {% if restaurant.partner.profile_photo %}
+ <img src="{{ restaurant.partner.profile_photo.url }}" alt="{{ restaurant.partner.user.get_full_name|default:restaurant.partner.user.username }}" class="bd-service-img">
+ {% else %}
+ <div class="bd-service-img-placeholder" style="background:linear-gradient(135deg,#10b981,#059669);">
+ <img src="{% static 'img/icons/icon-restaurant.png' %}" alt="Restaurant" style="width:72px;height:72px;object-fit:contain;opacity:.85;">
+ </div>
+ {% endif %}
+ <div class="bd-service-body">
+ <span class="bd-service-type" style="background:#e6f2ef;color:var(--success);"><img src="{% static 'img/icons/icon-restaurant.png' %}" alt="">Restaurant</span>
+ <div class="bd-service-name">{{ restaurant.partner.user.get_full_name|default:restaurant.partner.user.username }}</div>
+ <div class="bd-service-sub">{{ bundle.meal_plan }}</div>
+ <div class="bd-service-desc">{{ restaurant.partner.description|truncatechars:120 }}</div>
+ </div>
+ </div>
+ {% endif %}
+
+ <!-- Coffee -->
+ {% if coffee %}
+ <div class="bd-service-card reveal">
+ {% if coffee.partner.profile_photo %}
+ <img src="{{ coffee.partner.profile_photo.url }}" alt="{{ coffee.partner.user.get_full_name|default:coffee.partner.user.username }}" class="bd-service-img">
+ {% else %}
+ <div class="bd-service-img-placeholder" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
+ <img src="{% static 'img/icons/icon-coffee.png' %}" alt="Coffee" style="width:72px;height:72px;object-fit:contain;opacity:.85;">
+ </div>
+ {% endif %}
+ <div class="bd-service-body">
+ <span class="bd-service-type" style="background:#fef3e8;color:#8a4a15;"><img src="{% static 'img/icons/icon-coffee.png' %}" alt="">Café</span>
+ <div class="bd-service-name">{{ coffee.partner.user.get_full_name|default:coffee.partner.user.username }}</div>
+ <div class="bd-service-sub">Daily coffee pass · All drinks included</div>
+ <div class="bd-service-desc">{{ coffee.partner.description|truncatechars:120 }}</div>
+ </div>
+ </div>
+ {% endif %}
+
+ <!-- Agency -->
+ {% if agency %}
+ <div class="bd-service-card reveal">
+ {% if agency.partner.profile_photo %}
+ <img src="{{ agency.partner.profile_photo.url }}" alt="{{ agency.partner.user.get_full_name|default:agency.partner.user.username }}" class="bd-service-img">
+ {% else %}
+ <div class="bd-service-img-placeholder" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);">
+ <img src="{% static 'img/icons/icon-agency.png' %}" alt="Agency" style="width:72px;height:72px;object-fit:contain;opacity:.85;">
+ </div>
+ {% endif %}
+ <div class="bd-service-body">
+ <span class="bd-service-type" style="background:#ede8f5;color:#4f3d7a;"><img src="{% static 'img/icons/icon-agency.png' %}" alt="">Agency</span>
+ <div class="bd-service-name">{{ agency.partner.user.get_full_name|default:agency.partner.user.username }}</div>
+ <div class="bd-service-sub">{{ bundle.agency_plan }}</div>
+ <div class="bd-service-desc">{{ agency.partner.description|truncatechars:120 }}</div>
+ </div>
+ </div>
+ {% endif %}
+
+ </div>
+ </div>
+
+ <!-- Right: summary + book -->
+ <div class="bd-summary reveal">
+ <div class="eyebrow accent" style="margin-bottom:.75rem;">Price Summary</div>
+ <div class="bd-summary-row"><span class="text-muted">Flight</span><span>${{ bundle.price_flight }}</span></div>
+ <div class="bd-summary-row"><span class="text-muted">Hotel ({{ bundle.nights }})</span><span>${{ bundle.price_hotel }}</span></div>
+ {% if restaurant %}
+ <div class="bd-summary-row"><span class="text-muted">Dining</span><span>${{ bundle.price_dining }}</span></div>
+ {% endif %}
+ {% if coffee %}
+ <div class="bd-summary-row"><span class="text-muted">Café Pass</span><span>${{ bundle.price_coffee }}</span></div>
+ {% endif %}
+ {% if agency %}
+ <div class="bd-summary-row"><span class="text-muted">Agency</span><span>${{ bundle.price_agency }}</span></div>
+ {% endif %}
+ <div class="bd-summary-row" style="color:var(--success);font-weight:600;">
+ <span>Bundle Savings</span><span>-{{ bundle.savings }}</span>
+ </div>
+ <div class="bd-total"><span>Total</span><span>{{ bundle.total_price }}</span></div>
+
+ <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:.6rem;">
+ {% if hotel and user.is_authenticated %}
+ <a href="{% url 'booking:book_hotel' hotel.pk %}" class="btn btn-accent btn-pill btn-lg btn-block">
+ Book This Bundle
+ </a>
+ {% elif not user.is_authenticated %}
+ <a href="{% url 'accounts:login' %}" class="btn btn-accent btn-pill btn-lg btn-block">
+ Sign in to Book
+ </a>
+ {% endif %}
+ <a href="{% url 'core:home' %}" class="btn btn-outline btn-pill btn-block">
+ Back to Bundles
+ </a>
+ </div>
+
+ </div>
+ </div>
+</div>
+{% endblock %}
